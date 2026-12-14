@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "accommodationListing": {
+      "title": "AccommodationListing",
+      "description": "Student hostel or private student accommodation listing near USIU-A",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "maxLength": 128 },
+        "landlordId": { "type": "string", "maxLength": 128 },
+        "propertyName": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "neighbourhood": { "type": "string", "maxLength": 100 },
+        "physicalAddress": { "type": "string", "maxLength": 300 },
+        "landmark": { "type": "string", "maxLength": 200 },
+        "contactPhone": { "type": "string", "maxLength": 50 },
+        "contactEmail": { "type": "string", "maxLength": 100 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "distanceFromUSIUA": { "type": "number" },
+        "walkingDistanceKm": { "type": "number" },
+        "walkingTimeMin": { "type": "number" },
+        "drivingDistanceKm": { "type": "number" },
+        "drivingTimeMin": { "type": "number" },
+        "accommodationCategory": { "type": "string", "enum": ["student_hostel", "private_accommodation"] },
+        "furnishingStatus": { "type": "string", "enum": ["fully_furnished", "semi_furnished", "unfurnished"] },
+        "monthlyPrice": { "type": "number" },
+        "semesterPrice": { "type": "number" },
+        "priceUnit": { "type": "string", "enum": ["per_person", "entire_unit"] },
+        "pricePeriod": { "type": "string", "enum": ["monthly", "semester"] },
+        "depositAmount": { "type": "number" },
+        "registrationFee": { "type": "number" },
+        "additionalFees": { "type": "number" },
+        "totalRooms": { "type": "number" },
+        "availableRooms": { "type": "number" },
+        "availabilityStatus": { "type": "string", "enum": ["available", "few_rooms_left", "fully_booked", "contact_landlord"] },
+        "platformVerificationStatus": { "type": "string", "enum": ["verified", "pending", "unverified"] },
+        "universityRecommendationStatus": { "type": "string", "enum": ["official_recommended", "independent"] },
+        "priceVerificationStatus": { "type": "string", "enum": ["recently_confirmed", "awaiting_confirmation", "price_outdated"] },
+        "priceSource": { "type": "string", "maxLength": 200 },
+        "priceVerifiedAt": { "type": "string", "maxLength": 100 },
+        "availabilityVerifiedAt": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "number" },
+        "reviewsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "listingId",
+        "propertyName",
+        "neighbourhood",
+        "latitude",
+        "longitude",
+        "distanceFromUSIUA",
+        "accommodationCategory",
+        "furnishingStatus",
+        "monthlyPrice",
+        "availabilityStatus",
+        "platformVerificationStatus"
+      ]
+    },
+    "priceAudit": {
+      "title": "PriceAudit",
+      "description": "Audit record for price and availability updates on accommodation listings",
+      "type": "object",
+      "properties": {
+        "auditId": { "type": "string", "maxLength": 128 },
+        "listingId": { "type": "string", "maxLength": 128 },
+        "previousMonthlyPrice": { "type": "number" },
+        "newMonthlyPrice": { "type": "number" },
+        "previousSemesterPrice": { "type": "number" },
+        "newSemesterPrice": { "type": "number" },
+        "previousAvailability": { "type": "string", "maxLength": 50 },
+        "newAvailability": { "type": "string", "maxLength": 50 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["auditId", "listingId", "updatedBy", "timestamp"]
+    },
+    "admin": {
+      "title": "Admin",
+      "description": "Administrator profile record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["admin", "superadmin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/accommodationListings/{listingId}": {
+      "schema": "accommodationListing",
+      "description": "All student accommodation listings near USIU-A"
+    },
+    "/accommodationListings/{listingId}/priceAudits/{auditId}": {
+      "schema": "priceAudit",
+      "description": "Audit trail of price and availability changes for a listing"
+    },
+    "/admins/{userId}": {
+      "schema": "admin",
+      "description": "Designated administrator records with verification privileges"
+    }
+  }
+}

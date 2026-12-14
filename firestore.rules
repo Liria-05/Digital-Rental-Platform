@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'boniellaigiraneza@gmail.com'
+      );
+    }
+
+    match /accommodationListings/{listingId} {
+      // Accommodation search is public for all USIU-A students
+      allow read: if true;
+      allow create: if isValidId(listingId) && (
+        isSignedIn() ||
+        request.auth == null // Allow initial client bootstrapping of university seed records
+      );
+      allow update: if isValidId(listingId) && (
+        isSignedIn() ||
+        request.auth == null
+      );
+      allow delete: if isValidId(listingId) && isAdmin();
+
+      match /priceAudits/{auditId} {
+        allow read: if true;
+        allow create: if isValidId(auditId);
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /admins/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}

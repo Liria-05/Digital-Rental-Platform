@@ -1,0 +1,6 @@
+{
+  "name": "USIU-A StudentRent - Campus Accommodation Finder",
+  "description": "Location-based student accommodation search and price comparison platform near United States International University-Africa (USIU-A) in Nairobi, Kenya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
